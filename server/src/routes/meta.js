@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { CATEGORIES, CATEGORY_LABELS_RU, LISTING_TYPES, LISTING_STATUSES } from "../config/index.js";
 import { getModelStatus } from "../services/embeddings.js";
+import { getImageModelStatus } from "../services/imageEmbeddings.js";
 
 const router = Router();
 
@@ -13,7 +14,7 @@ router.get("/meta", (req, res) => {
 });
 
 router.get("/model-status", (req, res) => {
-  res.json(getModelStatus());
+  res.json({ text: getModelStatus(), photo: getImageModelStatus() });
 });
 
 export default router;

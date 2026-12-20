@@ -39,6 +39,15 @@ db.exec(`
     FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS image_embeddings (
+    listing_id    INTEGER NOT NULL,
+    model_version TEXT NOT NULL,
+    vector        BLOB NOT NULL,
+    computed_at   TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (listing_id, model_version),
+    FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
+  );
+
   CREATE TABLE IF NOT EXISTS seed_meta (
     key   TEXT PRIMARY KEY,
     value TEXT
