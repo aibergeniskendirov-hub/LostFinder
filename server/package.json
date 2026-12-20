@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
     "backfill-photos": "node scripts/backfillPhotos.js",
+    "demo:embeddings": "node scripts/demoEmbeddings.js",
     "evaluate": "node scripts/evaluate.js"
   },
   "dependencies": {
