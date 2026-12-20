@@ -183,21 +183,6 @@ export default function CreateListing() {
           </div>
 
           <div className="mb-3">
-            <label className="form-label">Ваш email (необязательно, для уведомлений о совпадении)</label>
-            <input
-              type="email"
-              className={`form-control ${errors.contactEmail ? "is-invalid" : ""}`}
-              value={form.contactEmail}
-              onChange={(e) => update("contactEmail", e.target.value)}
-              placeholder="you@example.com"
-            />
-            <div className="form-text">
-              Если ИИ найдёт похожее объявление, мы пришлём вам письмо на эту почту.
-            </div>
-            {errors.contactEmail && <div className="invalid-feedback">{errors.contactEmail}</div>}
-          </div>
-
-          <div className="mb-3">
             <label className="form-label">Фотография (необязательно, JPG/PNG, до 5 МБ)</label>
             <input
               type="file"
@@ -206,6 +191,24 @@ export default function CreateListing() {
               onChange={onPhotoChange}
             />
             {photoError && <div className="invalid-feedback">{photoError}</div>}
+          </div>
+
+          <hr className="my-4" />
+
+          <div className="mb-3">
+            <label className="form-label">Уведомить о совпадении на email (необязательно)</label>
+            <input
+              type="email"
+              className={`form-control ${errors.contactEmail ? "is-invalid" : ""}`}
+              value={form.contactEmail}
+              onChange={(e) => update("contactEmail", e.target.value)}
+              placeholder="you@example.com"
+            />
+            <div className="form-text">
+              Если ИИ найдёт похожее объявление, мы пришлём вам письмо на эту почту. Email нигде
+              не показывается публично.
+            </div>
+            {errors.contactEmail && <div className="invalid-feedback">{errors.contactEmail}</div>}
           </div>
 
           {serverError && <div className="alert alert-danger">{serverError}</div>}
