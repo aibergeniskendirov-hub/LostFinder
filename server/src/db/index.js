@@ -51,4 +51,14 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_close_attempts_listing ON close_attempts(listing_id, attempted_at);
 `);
 
+// contact_email был добавлен уже после первой версии схемы -- для баз,
+// созданных до этого, добавляем колонку отдельно (CREATE TABLE IF NOT
+// EXISTS её не подхватит на уже существующей таблице).
+const hasContactEmail = db
+  .prepare(`SELECT 1 FROM pragma_table_info('listings') WHERE name = 'contact_email'`)
+  .get();
+if (!hasContactEmail) {
+  db.exec(`ALTER TABLE listings ADD COLUMN contact_email TEXT`);
+}
+
 export default db;

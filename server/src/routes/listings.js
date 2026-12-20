@@ -3,6 +3,7 @@ import {
   insertListing,
   getListingById,
   getListingAuthRow,
+  getListingContactEmail,
   listListings,
   markReturned,
 } from "../db/listingsRepo.js";
@@ -12,6 +13,7 @@ import { uploadPhoto, persistValidatedPhoto } from "../middleware/upload.js";
 import { checkCloseRateLimit, recordCloseAttempt } from "../middleware/rateLimiter.js";
 import { findMatches } from "../services/matching.js";
 import { getModelStatus } from "../services/embeddings.js";
+import { sendMatchNotification } from "../services/notifications.js";
 import { LISTING_TYPES, LISTING_STATUSES, CATEGORIES } from "../config/index.js";
 
 const router = Router();
@@ -64,6 +66,8 @@ router.post("/listings", (req, res) => {
     const code = generateControlCode();
     const { hash, salt } = hashControlCode(code);
 
+    const contactEmail = req.body.contactEmail?.trim() || null;
+
     const listing = insertListing({
       type: req.body.type,
       title: req.body.title.trim(),
@@ -74,12 +78,40 @@ router.post("/listings", (req, res) => {
       photoFilename,
       controlCodeHash: hash,
       controlCodeSalt: salt,
+      contactEmail,
     });
 
     // Код возвращается ровно один раз, прямо сейчас, и нигде больше.
     res.status(201).json({ listing, controlCode: code });
+
+    // Уведомления идут уже после ответа клиенту -- создание объявления не
+    // должно ждать загрузку модели ИИ или отправку писем.
+    notifyMatchingOwners(listing).catch((err) => {
+      console.error(`[notifications] не удалось обработать совпадения для #${listing.id}:`, err.message);
+    });
   });
 });
+
+/**
+ * Для только что созданного объявления ищет совпадения среди уже активных
+ * объявлений противоположного типа и, если у найденного совпадения указан
+ * контактный email, шлёт его владельцу письмо.
+ */
+async function notifyMatchingOwners(newListing) {
+  if (getModelStatus().status !== "ready") return;
+
+  const { matches } = await findMatches(newListing);
+  for (const match of matches) {
+    const ownerEmail = getListingContactEmail(match.listing.id);
+    if (!ownerEmail) continue;
+    await sendMatchNotification({
+      to: ownerEmail,
+      ownListing: match.listing,
+      matchedListing: newListing,
+      score: match.score,
+    });
+  }
+}
 
 router.post("/listings/:id/match", async (req, res) => {
   const listing = getListingById(req.params.id);

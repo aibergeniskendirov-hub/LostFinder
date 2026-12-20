@@ -16,13 +16,14 @@ export function insertListing({
   controlCodeHash,
   controlCodeSalt,
   seedPairId = null,
+  contactEmail = null,
 }) {
   const stmt = db.prepare(`
     INSERT INTO listings
       (type, title, description, category, location, event_date, photo_filename,
-       control_code_hash, control_code_salt, seed_pair_id)
+       control_code_hash, control_code_salt, seed_pair_id, contact_email)
     VALUES (@type, @title, @description, @category, @location, @eventDate, @photoFilename,
-            @controlCodeHash, @controlCodeSalt, @seedPairId)
+            @controlCodeHash, @controlCodeSalt, @seedPairId, @contactEmail)
   `);
   const info = stmt.run({
     type,
@@ -35,6 +36,7 @@ export function insertListing({
     controlCodeHash,
     controlCodeSalt,
     seedPairId,
+    contactEmail,
   });
   return getListingById(info.lastInsertRowid);
 }
@@ -47,6 +49,12 @@ export function getListingAuthRow(id) {
   return db
     .prepare(`SELECT id, status, control_code_hash AS controlCodeHash, control_code_salt AS controlCodeSalt FROM listings WHERE id = ?`)
     .get(id);
+}
+
+/** Контактный email владельца объявления -- приватное поле, не входит в PUBLIC_COLUMNS. */
+export function getListingContactEmail(id) {
+  const row = db.prepare(`SELECT contact_email AS contactEmail FROM listings WHERE id = ?`).get(id);
+  return row?.contactEmail || null;
 }
 
 export function listListings({ type, category, location, status }) {

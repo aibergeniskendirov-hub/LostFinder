@@ -1,5 +1,7 @@
 import { LISTING_TYPES, CATEGORIES, TEXT_FIELD_LIMITS } from "../config/index.js";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Серверная валидация полей объявления. Зеркалит клиентскую проверку в
  * client/src/utils/validateListing.js -- клиентская проверка только для
@@ -9,7 +11,7 @@ import { LISTING_TYPES, CATEGORIES, TEXT_FIELD_LIMITS } from "../config/index.js
  */
 export function validateListingInput(body) {
   const errors = [];
-  const { type, title, description, category, location, eventDate } = body;
+  const { type, title, description, category, location, eventDate, contactEmail } = body;
 
   if (!LISTING_TYPES.includes(type)) {
     errors.push("Тип объявления должен быть 'lost' или 'found'.");
@@ -43,6 +45,10 @@ export function validateListingInput(body) {
     } else if (parsed > today) {
       errors.push("Дата события не может быть в будущем.");
     }
+  }
+
+  if (contactEmail && contactEmail.trim() && !EMAIL_RE.test(contactEmail.trim())) {
+    errors.push("Email для уведомлений указан некорректно.");
   }
 
   return errors;

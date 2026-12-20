@@ -10,6 +10,7 @@ const EMPTY_FORM = {
   category: "",
   location: "",
   eventDate: "",
+  contactEmail: "",
 };
 
 export default function CreateListing() {
@@ -179,6 +180,21 @@ export default function CreateListing() {
               placeholder="Например: Библиотека, 2 этаж"
             />
             {errors.location && <div className="invalid-feedback">{errors.location}</div>}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Ваш email (необязательно, для уведомлений о совпадении)</label>
+            <input
+              type="email"
+              className={`form-control ${errors.contactEmail ? "is-invalid" : ""}`}
+              value={form.contactEmail}
+              onChange={(e) => update("contactEmail", e.target.value)}
+              placeholder="you@example.com"
+            />
+            <div className="form-text">
+              Если ИИ найдёт похожее объявление, мы пришлём вам письмо на эту почту.
+            </div>
+            {errors.contactEmail && <div className="invalid-feedback">{errors.contactEmail}</div>}
           </div>
 
           <div className="mb-3">

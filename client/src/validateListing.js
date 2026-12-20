@@ -5,7 +5,17 @@
 
 export const LIMITS = { title: 150, description: 2000, location: 150 };
 
-export function validateListingForm({ type, title, description, category, location, eventDate }) {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateListingForm({
+  type,
+  title,
+  description,
+  category,
+  location,
+  eventDate,
+  contactEmail,
+}) {
   const errors = {};
 
   if (!type) errors.type = "Выберите тип объявления.";
@@ -27,6 +37,10 @@ export function validateListingForm({ type, title, description, category, locati
   } else {
     const todayStr = new Date().toISOString().slice(0, 10);
     if (eventDate > todayStr) errors.eventDate = "Дата не может быть в будущем.";
+  }
+
+  if (contactEmail?.trim() && !EMAIL_RE.test(contactEmail.trim())) {
+    errors.contactEmail = "Введите корректный email.";
   }
 
   return errors;

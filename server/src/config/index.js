@@ -12,6 +12,11 @@ export const UPLOAD_DIR = path.resolve(SERVER_ROOT, process.env.UPLOAD_DIR || ".
 export const MAX_PHOTO_BYTES = Number(process.env.MAX_PHOTO_BYTES) || 5 * 1024 * 1024;
 export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
+// Если не заданы, email-уведомления о совпадениях просто не отправляются
+// (пишется предупреждение в консоль) -- это нормально для тестов и CI.
+export const GMAIL_USER = process.env.GMAIL_USER || null;
+export const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || null;
+
 export const TEXT_FIELD_LIMITS = {
   title: 150,
   description: 2000,
