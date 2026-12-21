@@ -6,6 +6,13 @@ MVP-сайт для поиска потерянных и найденных ве
 
 Весь проект на JavaScript (без Python и TypeScript).
 
+## Материалы проекта
+
+- [Демонстрация приложения — видео, 2:50](docs/demo/LostFinder-demo.mp4).
+- [Презентация — PDF](docs/presentation/LostFinder-defense.pdf).
+- [Презентация — PowerPoint со встроенным видео](docs/presentation/LostFinder-defense.pptx).
+- [Все материалы и субтитры](docs/README.md).
+
 ## Стек
 
 - **Клиент:** React + Vite, Bootstrap 5 + собственный CSS.
